@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no,maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="收银台">
+<title>收银台 Pro</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --primary: #00C566;
+  --primary-dark: #00A356;
+  --gold: #F5C518;
+  --danger: #FF3B30;
+  --warn: #FF9500;
+  --bg: #F5F6F8;
+  --card: #FFFFFF;
+  --text: #1A1A1A;
+  --text2: #6E6E73;
+  --text3: #A0A0A5;
+  --divider: #EFEFF1;
+  --shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, 'SF Pro Display', 'PingFang SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ====== 顶部状态栏样式渐变 ====== */
+.top-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 280px;
+  background: linear-gradient(135deg, #00C566 0%, #00E676 50%, #00C566 100%);
+  z-index: 0;
+}
+.top-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.2) 0%, transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%);
+}
+
+/* ====== HEADER ====== */
+.hdr {
+  position: relative;
+  z-index: 2;
+  padding: 14px 20px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+  flex-shrink: 0;
+}
+.hdr-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hdr-logo {
+  width: 30px;
+  height: 30px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  backdrop-filter: blur(10px);
+}
+.hdr-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.hdr-date {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.9;
+  font-feature-settings: 'tnum';
+}
+
+/* ====== 汇率大卡片 ====== */
+.rate-card {
+  position: relative;
+  z-index: 2;
+  margin: 4px 16px 12px;
+  padding: 18px 20px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 18px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.rate-left {}
+.rate-label {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.rate-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.rate-num {
+  font-size: 30px;
+  font-weight: 800;
+  font-family: 'SF Mono', Monaco, monospace;
+  letter-spacing: -0.5px;
+}
+.rate-unit {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.rate-refresh {
+  width: 38px;
+  height: 38px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+.rate-refresh:active { background: rgba(255,255,255,0.35); }
+
+/* ====== TABS ====== */
+.tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 12px;
+  flex-shrink: 0;
+}
+.tab {
+  flex: 1;
+  border: none;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 12px;
+  padding: 11px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+.tab.active {
+  background: white;
+  color: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-color: transparent;
+}
+
+/* ====== 主内容 ====== */
+.page {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  border-radius: 24px 24px 0 0;
+  margin-top: -8px;
+  overflow: hidden;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+}
+.page.active-tab { display: flex; }
+.scroll-page {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px 24px;
+}
+.scroll-page::-webkit-scrollbar { display: none; }
+
+/* ====== CARD ====== */
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.card-sub {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 3px;
+  font-weight: 500;
+}
+.card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.card-icon.green { background: rgba(0,197,102,0.1); color: var(--primary); }
+.card-icon.gold { background: rgba(245,197,24,0.12); color: var(--gold); }
+.card-icon.blue { background: rgba(0,122,255,0.1); color: #007AFF; }
+
+/* ====== INPUT ====== */
+.field {
+  margin-bottom: 10px;
+}
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+.field-label .hint {
+  font-size: 10px;
+  color: var(--text3);
+}
+.row-input {
+  display: flex;
+  align-items: center;
+  background: #F7F8FA;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.row-input:focus-within {
+  background: white;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(0,197,102,0.1);
+}
+.pre {
+  padding: 0 12px 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text2);
+  flex-shrink: 0;
+}
+.row-input input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 13px 4px 13px 0;
+  font-size: 17px;
+  font-weight: 700;
+  outline: none;
+  color: var(--text);
+  font-family: 'SF Mono', Monaco, monospace;
+  font-feature-settings: 'tnum';
+  -webkit-appearance: none;
+}
+.row-input.disabled input { color: var(--text3); }
+
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* ====== 结果卡片 ====== */
+.result {
+  position: relative;
+  border-radius: 18px;
+  padding: 24px 22px;
+  color: white;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #00C566 0%, #00A356 100%);
+  box-shadow: 0 8px 24px rgba(0,197,102,0.25);
+  overflow: hidden;
+}
+.result.fail {
+  background: linear-gradient(135deg, #FF3B30 0%, #D9302A 100%);
+  box-shadow: 0 8px 24px rgba(255,59,48,0.25);
+}
+.result::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -20%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 60%);
+  border-radius: 50%;
+}
+.result-content { position: relative; z-index: 1; }
+.result-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.result-emoji { font-size: 28px; }
+.result-title { font-size: 19px; font-weight: 800; }
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ri {
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;
+  padding: 11px 12px;
+  backdrop-filter: blur(10px);
+}
+.ri-label {
+  font-size: 10px;
+  opacity: 0.85;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: 0.05em;
+}
+.ri-val {
+  font-size: 14px;
+  font-weight: 800;
+  font-family: 'SF Mono', Monaco, monospace;
+  letter-spacing: -0.3px;
+}
+.result-sep {
+  height: 1px;
+  background: rgba(255,255,255,0.25);
+  margin: 14px -22px;
+}
+.result-final {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.result-diff-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.9;
+  letter-spacing: 0.05em;
+}
+.result-diff {
+  font-size: 34px;
+  font-weight: 900;
+  font-family: 'SF Mono', Monaco, monospace;
+  letter-spacing: -1px;
+}
+
+/* ====== 点钞 ====== */
+.denom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.denom-card {
+  border-radius: 14px;
+  padding: 14px 12px;
+  position: relative;
+  overflow: hidden;
+}
+.denom-card::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -20%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  opacity: 0.15;
+}
+.denom-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+.denom-bill {
+  font-size: 17px;
+  font-weight: 900;
+  font-family: 'SF Mono', Monaco, monospace;
+  letter-spacing: -0.5px;
+}
+.denom-tag {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.6);
+  color: var(--text2);
+}
+.denom-input {
+  width: 100%;
+  border: none;
+  background: white;
+  padding: 9px 10px;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: right;
+  outline: none;
+  border-radius: 10px;
+  border: 1.5px solid var(--divider);
+  position: relative;
+  z-index: 1;
+  font-family: 'SF Mono', Monaco, monospace;
+  -webkit-appearance: none;
+}
+.denom-sub {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 6px;
+  text-align: right;
+  font-family: 'SF Mono', Monaco, monospace;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+.total-bar {
+  background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.total-bar::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: 0;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(0,197,102,0.2), transparent 60%);
+}
+.total-bar-l { position: relative; }
+.total-bar-lbl {
+  font-size: 11px;
+  opacity: 0.8;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+}
+.total-bar-sub {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.total-amount {
+  font-size: 26px;
+  font-weight: 900;
+  font-family: 'SF Mono', Monaco, monospace;
+  letter-spacing: -1px;
+  color: var(--primary);
+  position: relative;
+}
+
+/* ====== 计算器 ====== */
+#page2 {
+  background: linear-gradient(180deg, #F5F6F8 0%, #E8E9EC 100%);
+  padding: 14px 14px 14px;
+  border-radius: 24px 24px 0 0;
+  margin-top: -8px;
+}
+#page2 .scroll-page {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.calc-screen {
+  background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+  border-radius: 20px;
+  padding: 22px 20px 18px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+.calc-screen::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 60px;
+  background: linear-gradient(180deg, rgba(0,197,102,0.1), transparent);
+}
+.calc-expr {
+  font-size: 14px;
+  color: rgba(255,255,255,0.5);
+  font-family: 'SF Mono', Monaco, monospace;
+  min-height: 18px;
+  margin-bottom: 4px;
+  text-align: right;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.calc-num {
+  font-size: 48px;
+  font-weight: 700;
+  color: white;
+  font-family: 'SF Mono', Monaco, monospace;
+  letter-spacing: -2px;
+  word-break: break-all;
+  text-align: right;
+  width: 100%;
+  line-height: 1.1;
+  position: relative;
+  z-index: 1;
+}
+.calc-btns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  flex: 1;
+}
+.cb {
+  border: none;
+  border-radius: 18px;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  background: white;
+  color: var(--text);
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  font-family: 'SF Pro Display', -apple-system, sans-serif;
+  position: relative;
+}
+.cb:active { transform: scale(0.94); background: #ECEDEF; }
+.cb.op {
+  background: white;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+.cb.op:active { background: rgba(0,197,102,0.1); }
+.cb.eq {
+  background: linear-gradient(135deg, #00C566, #00A356);
+  color: white;
+  box-shadow: 0 4px 14px rgba(0,197,102,0.4);
+  grid-row: span 2;
+}
+.cb.eq:active { background: linear-gradient(135deg, #00A356, #008A45); }
+.cb.cl {
+  background: rgba(255,59,48,0.1);
+  color: var(--danger);
+  font-weight: 700;
+}
+.cb.cl:active { background: rgba(255,59,48,0.2); }
+.cb.zero { grid-column: span 2; justify-content: flex-start; padding-left: 28px; }
+
+/* ====== BTN ====== */
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.btn:active { opacity: 0.7; }
+.btn-green { background: rgba(0,197,102,0.1); color: var(--primary-dark); }
+.btn-red { background: rgba(255,59,48,0.1); color: var(--danger); }
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(0,197,102,0.3); }
+.btn-block { width: 100%; margin-top: 8px; }
+
+.note {
+  background: rgba(0,197,102,0.08);
+  border-left: 3px solid var(--primary);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-top: 8px;
+  font-family: 'SF Mono', Monaco, monospace;
+}
+.note strong { color: var(--primary-dark); }
+.note.warn {
+  background: rgba(255,149,0,0.08);
+  border-left-color: var(--warn);
+}
+.note.warn strong { color: var(--warn); }
+
+.extra-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.extra-input {
+  flex: 1;
+  border: none;
+  background: #F7F8FA;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  outline: none;
+  border: 1.5px solid transparent;
+  font-family: inherit;
+}
+.extra-input:focus { border-color: var(--primary); background: white; }
+.extras-list { background: #F7F8FA; border-radius: 12px; overflow: hidden; margin-bottom: 8px; }
+.ei {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--divider);
+}
+.ei:last-child { border-bottom: none; }
+.ei-label { flex: 1; font-size: 14px; font-weight: 500; }
+.ei-amt {
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-size: 14px;
+  margin-right: 10px;
+  font-family: 'SF Mono', Monaco, monospace;
+}
+.ei-del {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ei-del:active { background: rgba(255,59,48,0.1); }
+
+.sec-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text2);
+  letter-spacing: 0.1em;
+  margin: 14px 0 8px;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<div class="top-bg"></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">💼</div>
+    <div class="hdr-title">收银台 Pro</div>
+  </div>
+  <div class="hdr-date" id="today">--</div>
+</div>
+
+<!-- 汇率卡片 -->
+<div class="rate-card">
+  <div class="rate-left">
+    <div class="rate-label">💱 BCV 实时汇率</div>
+    <div class="rate-value">
+      <span class="rate-num" id="rateNum">–</span>
+      <span class="rate-unit">¥/USD</span>
+    </div>
+  </div>
+  <button class="rate-refresh" onclick="fetchRate()">⟳</button>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(0)">📊 对账</button>
+  <button class="tab" onclick="switchTab(1)">💰 点钞</button>
+  <button class="tab" onclick="switchTab(2)">🧮 计算</button>
+</div>
+
+<!-- TAB 0: 对账 -->
+<div class="page active-tab" id="page0">
+  <div class="scroll-page">
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">账单总额</div>
+          <div class="card-sub">系统销售总额</div>
+        </div>
+        <div class="card-icon gold">📋</div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>账单金额</span></div>
+        <div class="row-input"><span class="pre">¥</span><input type="number" id="factura" placeholder="0.00" oninput="calc()"></div>
+      </div>
+      <button class="btn btn-red btn-block" onclick="resetAll()">🔄 重置全部</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">融资款抵扣</div>
+          <div class="card-sub">美金 × 实时汇率 = 本币</div>
+        </div>
+        <div class="card-icon blue">💵</div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>美金金额</span></div>
+        <div class="row-input"><span class="pre">$</span><input type="number" id="cashea" placeholder="0.00" oninput="calc()"></div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>当前汇率</span><span class="hint">自动更新</span></div>
+        <div class="row-input disabled"><span class="pre">¥</span><input type="number" id="rate" placeholder="–" readonly onclick="fetchRate()"></div>
+      </div>
+      <div id="casheaNote" style="display:none" class="note"></div>
+      <div id="targetNote" style="display:none" class="note warn"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">收款方式</div>
+          <div class="card-sub">各渠道实际收款金额</div>
+        </div>
+        <div class="card-icon green">💳</div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>💳 刷卡机</span></div>
+        <div class="row-input"><span class="pre">¥</span><input type="number" id="tarjeta" placeholder="0.00" oninput="calc()"></div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>👆 Biopago</span></div>
+        <div class="row-input"><span class="pre">¥</span><input type="number" id="biopago" placeholder="0.00" oninput="calc()"></div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>📱 移动支付</span></div>
+        <div class="row-input"><span class="pre">¥</span><input type="number" id="movil" placeholder="0.00" oninput="calc()"></div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>💵 现金收款</span><span class="hint">可从点钞导入</span></div>
+        <div class="row-input"><span class="pre">¥</span><input type="number" id="efectivo" placeholder="0.00" oninput="calc()"></div>
+        <button class="btn btn-green btn-block" onclick="importCash()">↓ 从点钞导入</button>
+      </div>
+
+      <div class="sec-label">➕ 其他收款</div>
+      <div class="field">
+        <div class="row-input"><span class="pre">¥</span><input type="number" id="eAmt" placeholder="0.00"></div>
+      </div>
+      <div class="field">
+        <input type="text" class="extra-input" id="eLabel" placeholder="备注说明（可选）" style="width:100%;">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="addExtra()">＋ 添加收款</button>
+      <div id="extraList" style="display:none;margin-top:8px;" class="extras-list"></div>
+
+      <div class="sec-label" style="color:#FF3B30;">➖ 扣除金额</div>
+      <div class="field">
+        <div class="row-input" style="background:#FFF5F5;"><span class="pre" style="color:#FF3B30;">−¥</span><input type="number" id="dAmt" placeholder="0.00"></div>
+      </div>
+      <div class="field">
+        <input type="text" class="extra-input" id="dLabel" placeholder="扣除原因（如：退款/找零）" style="width:100%;">
+      </div>
+      <button class="btn btn-red btn-block" onclick="addDeduct()">− 添加扣除</button>
+      <div id="deductList" style="display:none;margin-top:8px;" class="extras-list"></div>
+    </div>
+
+    <div id="resultCard" style="display:none" class="result">
+      <div class="result-content">
+        <div class="result-status">
+          <span class="result-emoji" id="rEmoji">✅</span>
+          <div class="result-title" id="rTitle">对账成功</div>
+        </div>
+        <div class="result-grid">
+          <div class="ri"><div class="ri-label">账单</div><div class="ri-val" id="rBill">¥0</div></div>
+          <div class="ri"><div class="ri-label">融资抵扣</div><div class="ri-val" id="rCashea">¥0</div></div>
+          <div class="ri"><div class="ri-label">应收</div><div class="ri-val" id="rTarget">¥0</div></div>
+          <div class="ri"><div class="ri-label">实收</div><div class="ri-val" id="rCollected">¥0</div></div>
+        </div>
+        <div class="result-sep"></div>
+        <div class="result-final">
+          <div class="result-diff-lbl" id="rDiffLabel">盈余</div>
+          <div class="result-diff" id="rDiff">¥0</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TAB 1: 点钞 -->
+<div class="page" id="page1">
+  <div class="scroll-page">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">现金点钞</div>
+          <div class="card-sub">逐张录入各面额数量</div>
+        </div>
+        <div class="card-icon green">💰</div>
+      </div>
+      <div class="denom-grid" id="denomGrid"></div>
+      <div class="total-bar">
+        <div class="total-bar-l">
+          <div class="total-bar-lbl">💵 现金合计</div>
+          <div class="total-bar-sub">Total Cash</div>
+        </div>
+        <div class="total-amount" id="cashTotal">¥ 0.00</div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="switchTab(0);importCash();">📤 导入到对账</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: 计算器 -->
+<div class="page" id="page2">
+  <div class="calc-screen">
+    <div class="calc-expr" id="cExpr"></div>
+    <div class="calc-num" id="cNum">0</div>
+  </div>
+  <div class="calc-btns">
+    <button class="cb cl" onclick="cClear()">C</button>
+    <button class="cb cl" onclick="cBack()">⌫</button>
+    <button class="cb op" onclick="cOp('%')">%</button>
+    <button class="cb op" onclick="cOp('/')">÷</button>
+
+    <button class="cb" onclick="cNumA('7')">7</button>
+    <button class="cb" onclick="cNumA('8')">8</button>
+    <button class="cb" onclick="cNumA('9')">9</button>
+    <button class="cb op" onclick="cOp('*')">×</button>
+
+    <button class="cb" onclick="cNumA('4')">4</button>
+    <button class="cb" onclick="cNumA('5')">5</button>
+    <button class="cb" onclick="cNumA('6')">6</button>
+    <button class="cb op" onclick="cOp('-')">−</button>
+
+    <button class="cb" onclick="cNumA('1')">1</button>
+    <button class="cb" onclick="cNumA('2')">2</button>
+    <button class="cb" onclick="cNumA('3')">3</button>
+    <button class="cb op eq" onclick="cEq()">=</button>
+
+    <button class="cb zero" onclick="cNumA('0')">0</button>
+    <button class="cb" onclick="cDot()">.</button>
+  </div>
+</div>
+
+<script>
+// 今日日期
+const today = new Date();
+const wd = ['周日','周一','周二','周三','周四','周五','周六'][today.getDay()];
+document.getElementById('today').textContent = `${today.getMonth()+1}月${today.getDate()}日 ${wd}`;
+
+// BCV
+const fetchRate = async () => {
+  try {
+    const sources = [
+      'https://api.exchangerate-api.com/v4/latest/USD',
+      'https://open.er-api.com/v6/latest/USD'
+    ];
+    for (const url of sources) {
+      try {
+        const r = await fetch(url);
+        const d = await r.json();
+        const rate = d.rates?.VES || d.conversion_rates?.VES;
+        if (rate) {
+          localStorage.setItem('rate', rate.toFixed(2));
+          document.getElementById('rate').value = rate.toFixed(2);
+          document.getElementById('rateNum').textContent = parseFloat(rate).toFixed(2);
+          calc();
+          return;
+        }
+      } catch(e) {}
+    }
+    const cached = localStorage.getItem('rate');
+    if (cached) {
+      document.getElementById('rate').value = cached;
+      document.getElementById('rateNum').textContent = cached;
+    } else {
+      document.getElementById('rateNum').textContent = '–';
+    }
+  } catch(e) {}
+};
+
+const switchTab = (i) => {
+  document.querySelectorAll('.tab').forEach((b,j) => b.classList.toggle('active', j===i));
+  document.querySelectorAll('.page').forEach((p,j) => p.classList.toggle('active-tab', j===i));
+};
+
+const n = (id) => parseFloat(document.getElementById(id)?.value) || 0;
+const fmt = (v) => v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const extras = [];
+const deducts = [];
+
+const calc = () => {
+  const factura = n('factura');
+  const casheaUSD = n('cashea');
+  const rate = n('rate');
+  const casheaBS = casheaUSD * rate;
+  const target = factura - casheaBS;
+  const extraSum = extras.reduce((s,e)=>s+e.amt,0);
+  const deductSum = deducts.reduce((s,e)=>s+e.amt,0);
+  const collected = n('tarjeta') + n('biopago') + n('movil') + n('efectivo') + extraSum - deductSum;
+  const diff = collected - target;
+
+  const cn = document.getElementById('casheaNote');
+  if (casheaBS > 0) {
+    cn.style.display = 'block';
+    cn.innerHTML = `$ ${fmt(casheaUSD)} × ¥${fmt(rate)} = <strong>¥${fmt(casheaBS)}</strong>`;
+  } else cn.style.display = 'none';
+
+  const tn = document.getElementById('targetNote');
+  if (factura > 0) {
+    tn.style.display = 'block';
+    tn.innerHTML = `应收: ¥${fmt(factura)} − ¥${fmt(casheaBS)} = <strong>¥${fmt(target)}</strong>`;
+  } else tn.style.display = 'none';
+
+  const rc = document.getElementById('resultCard');
+  if (factura > 0) {
+    rc.style.display = 'block';
+    const ok = diff >= 0;
+    rc.className = 'result' + (ok ? '' : ' fail');
+    document.getElementById('rEmoji').textContent = ok ? '✅' : '⚠️';
+    document.getElementById('rTitle').textContent = ok ? '对账成功' : '收款短缺';
+    document.getElementById('rBill').textContent = '¥' + fmt(factura);
+    document.getElementById('rCashea').textContent = '¥' + fmt(casheaBS);
+    document.getElementById('rTarget').textContent = '¥' + fmt(target);
+    document.getElementById('rCollected').textContent = '¥' + fmt(collected);
+    document.getElementById('rDiffLabel').textContent = ok ? '盈余 SURPLUS' : '缺口 SHORTAGE';
+    document.getElementById('rDiff').textContent = '¥' + fmt(Math.abs(diff));
+  } else rc.style.display = 'none';
+};
+
+const addExtra = () => {
+  const lbl = document.getElementById('eLabel').value.trim() || '其他收款';
+  const amt = parseFloat(document.getElementById('eAmt').value) || 0;
+  if (!amt) return;
+  extras.push({ id: Date.now(), lbl, amt });
+  document.getElementById('eLabel').value = '';
+  document.getElementById('eAmt').value = '';
+  renderExtras();
+  calc();
+};
+const removeExtra = (id) => {
+  extras.splice(extras.findIndex(e=>e.id===id), 1);
+  renderExtras();
+  calc();
+};
+const renderExtras = () => {
+  const el = document.getElementById('extraList');
+  if (!extras.length) { el.style.display='none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = extras.map(e => `<div class="ei"><div class="ei-label">${e.lbl}</div><div class="ei-amt">+¥${fmt(e.amt)}</div><button class="ei-del" onclick="removeExtra(${e.id})">✕</button></div>`).join('');
+};
+
+const addDeduct = () => {
+  const lbl = document.getElementById('dLabel').value.trim() || '扣除';
+  const amt = parseFloat(document.getElementById('dAmt').value) || 0;
+  if (!amt) return;
+  deducts.push({ id: Date.now(), lbl, amt });
+  document.getElementById('dLabel').value = '';
+  document.getElementById('dAmt').value = '';
+  renderDeducts();
+  calc();
+};
+const removeDeduct = (id) => {
+  deducts.splice(deducts.findIndex(e=>e.id===id), 1);
+  renderDeducts();
+  calc();
+};
+const renderDeducts = () => {
+  const el = document.getElementById('deductList');
+  if (!deducts.length) { el.style.display='none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = deducts.map(e => `<div class="ei"><div class="ei-label">${e.lbl}</div><div class="ei-amt" style="color:#FF3B30;">−¥${fmt(e.amt)}</div><button class="ei-del" onclick="removeDeduct(${e.id})">✕</button></div>`).join('');
+};
+
+const resetAll = () => {
+  if (!confirm('确定要重置所有数据吗？')) return;
+  ['factura','cashea','tarjeta','biopago','movil','efectivo'].forEach(id => document.getElementById(id).value = '');
+  extras.length = 0;
+  deducts.length = 0;
+  renderExtras();
+  renderDeducts();
+  calc();
+  initDenoms();
+};
+
+// 点钞
+const DENOMS = [500,200,100,50,20,10];
+const DENOM_COLORS = [
+  { bg: 'linear-gradient(135deg,#FFE5E3,#FFD0CC)', color: '#FF3B30', tag: '紫色' },
+  { bg: 'linear-gradient(135deg,#FFF0D6,#FFE2A8)', color: '#FF9500', tag: '橙色' },
+  { bg: 'linear-gradient(135deg,#D6EFFF,#A8D7FF)', color: '#007AFF', tag: '蓝色' },
+  { bg: 'linear-gradient(135deg,#D7F4DE,#A8E5BB)', color: '#34C759', tag: '绿色' },
+  { bg: 'linear-gradient(135deg,#F0E2FF,#D7BBFF)', color: '#AF52DE', tag: '紫罗兰' },
+  { bg: 'linear-gradient(135deg,#D6F5FF,#A8E8FF)', color: '#00BFFF', tag: '天蓝' }
+];
+
+const initDenoms = () => {
+  const g = document.getElementById('denomGrid');
+  g.innerHTML = DENOMS.map((d,i) => {
+    const c = DENOM_COLORS[i];
+    return `
+    <div class="denom-card" style="background:${c.bg};">
+      <div class="denom-top">
+        <div class="denom-bill" style="color:${c.color}">${d}¥</div>
+        <div class="denom-tag" style="color:${c.color}">${c.tag}</div>
+      </div>
+      <input type="number" class="denom-input" placeholder="0" id="d${d}" oninput="updateDenoms()">
+      <div class="denom-sub" id="ds${d}">= ¥ 0.00</div>
+    </div>`;
+  }).join('');
+};
+const updateDenoms = () => {
+  let total = 0;
+  DENOMS.forEach(d => {
+    const c = parseInt(document.getElementById('d'+d)?.value)||0;
+    const sub = c * d;
+    total += sub;
+    const el = document.getElementById('ds'+d);
+    if (el) el.textContent = '= ¥ ' + fmt(sub);
+  });
+  document.getElementById('cashTotal').textContent = '¥ ' + fmt(total);
+};
+const importCash = () => {
+  let total = 0;
+  DENOMS.forEach(d => { total += (parseInt(document.getElementById('d'+d)?.value)||0)*d; });
+  if (total > 0) {
+    document.getElementById('efectivo').value = total.toFixed(2);
+    calc();
+    if (navigator.vibrate) navigator.vibrate(50);
+  }
+};
+
+// 计算器
+let cVal = '0', cPrev = '', cOperator = '', cJustCalc = false;
+const cDisplay = () => { document.getElementById('cNum').textContent = cVal; };
+const cNumA = (n) => {
+  if (cJustCalc) { cVal = n; cJustCalc = false; }
+  else if (cVal === '0') cVal = n;
+  else cVal += n;
+  cDisplay();
+};
+const cDot = () => {
+  if (cJustCalc) { cVal = '0.'; cJustCalc = false; return; }
+  if (!cVal.includes('.')) cVal += '.';
+  cDisplay();
+};
+const cOp = (op) => {
+  if (cPrev && cOperator && !cJustCalc) {
+    try { cVal = String(Function('"use strict";return('+cPrev+cOperator+cVal+')')()) } catch(e) {}
+  }
+  cPrev = cVal;
+  cOperator = op;
+  cJustCalc = true;
+  const opSym = {'/':'÷','*':'×','-':'−','+':'+','%':'%'}[op];
+  document.getElementById('cExpr').textContent = cPrev + ' ' + opSym;
+  cDisplay();
+};
+const cEq = () => {
+  if (!cPrev || !cOperator) return;
+  try {
+    const res = Function('"use strict";return('+cPrev+cOperator+cVal+')')();
+    const opSym = {'/':'÷','*':'×','-':'−','+':'+','%':'%'}[cOperator];
+    document.getElementById('cExpr').textContent = cPrev + ' ' + opSym + ' ' + cVal + ' =';
+    cVal = String(Math.round(res*1e10)/1e10);
+    cPrev = ''; cOperator = ''; cJustCalc = true;
+    cDisplay();
+  } catch(e) { cClear(); }
+};
+const cClear = () => { cVal='0'; cPrev=''; cOperator=''; cJustCalc=false; document.getElementById('cExpr').textContent=''; cDisplay(); };
+const cBack = () => { cVal = cVal.length>1 ? cVal.slice(0,-1) : '0'; cDisplay(); };
+
+// INIT
+initDenoms();
+const cached = localStorage.getItem('rate');
+if (cached) { document.getElementById('rate').value = cached; document.getElementById('rateNum').textContent = cached; }
+fetchRate();
+setInterval(fetchRate, 1800000);
+</script>
+</body>
+</html>
