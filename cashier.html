@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="收银系统">
+<title>收银系统</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}:root{--primary:#00d084;--primary-light:#00f5a0;--danger:#ff3b30;--warning:#ff9500;--success:#34c759;--bg:#fff;--card-bg:#f8f9fa;--text:#000;--text-secondary:#666;--text-tertiary:#999;--divider:#e8e8e8}html,body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','PingFang SC',sans-serif;background:linear-gradient(180deg,var(--bg) 0%,#fafbfc 100%);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-touch-callout:none;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.container{max-width:540px;margin:0 auto;padding:0 16px 24px}.header{margin-bottom:28px}.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}.header h1{font-size:36px;font-weight:900;color:var(--text);margin-bottom:4px;letter-spacing:-1.5px}.header p{font-size:13px;color:var(--text-secondary);font-weight:600}.bcv-widget{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);border-radius:24px;padding:24px;margin-bottom:24px;color:white;box-shadow:0 12px 40px rgba(0,0,0,0.12);position:relative;overflow:hidden}.bcv-widget::before{content:'';position:absolute;top:0;right:0;width:200px;height:200px;background:radial-gradient(circle,rgba(0,208,132,0.1) 0%,transparent 70%);border-radius:50%;pointer-events:none}.bcv-content{position:relative;z-index:1}.bcv-label{font-size:11px;font-weight:800;opacity:.75;margin-bottom:8px;letter-spacing:.1em;text-transform:uppercase}.bcv-rate-display{display:flex;align-items:baseline;gap:8px;margin-bottom:16px}.bcv-rate{font-size:42px;font-weight:900;font-family:'Monaco','Courier New',monospace;letter-spacing:-1px}.bcv-status{font-size:12px;opacity:.8;font-weight:600}.bcv-time{font-size:12px;opacity:.75;display:flex;gap:8px;align-items:center}.bcv-dot{width:6px;height:6px;background:#00d084;border-radius:50%;animation:pulse 2s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}.tab-bar{display:flex;gap:8px;margin-bottom:20px;background:var(--card-bg);border-radius:12px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}.tab-btn{flex:1;border:none;background:transparent;color:var(--text-secondary);padding:12px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .25s cubic-bezier(0.4,0,0.2,1)}.tab-btn.active{background:white;color:var(--primary);box-shadow:0 2px 8px rgba(0,208,132,0.15)}.card{background:white;border-radius:20px;padding:24px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border:1px solid rgba(0,0,0,0.04)}.card-header{margin-bottom:20px}.card-title{font-size:20px;font-weight:800;margin-bottom:4px;color:var(--text)}.card-desc{font-size:13px;color:var(--text-secondary)}.input-group{margin-bottom:14px}.input-label{font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;display:block;letter-spacing:.02em}.input-wrapper{display:flex;align-items:center;background:var(--card-bg);border:2px solid transparent;border-radius:12px;overflow:hidden;transition:all .25s}.input-wrapper:focus-within{background:white;border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,208,132,0.1)}.input-prefix{padding:0 14px;color:var(--text-secondary);font-size:16px;font-weight:700;flex-shrink:0}input[type="number"],input[type="text"]{flex:1;border:none;background:transparent;padding:14px 8px;color:var(--text);font-size:17px;font-weight:700;outline:none;font-family:-apple-system,BlinkMacSystemFont,monospace}.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.calc-note{background:linear-gradient(135deg,rgba(0,208,132,0.08),rgba(0,245,160,0.04));border-left:4px solid var(--primary);padding:14px 16px;border-radius:12px;font-size:14px;margin-top:14px;border:1px solid rgba(0,208,132,0.15)}.calc-note strong{color:var(--primary);font-weight:800}.calc-note.warning{background:linear-gradient(135deg,rgba(255,149,0,0.08),rgba(255,175,54,0.04));border-left-color:var(--warning);border-color:rgba(255,149,0,0.15)}.calc-note.warning strong{color:var(--warning)}.section-label{font-size:11px;font-weight:800;color:var(--text-secondary);margin:18px 0 12px;text-transform:uppercase;letter-spacing:.12em}.result-card{background:linear-gradient(135deg,#34c759,#30b354);border-radius:24px;padding:32px 24px;text-align:center;color:white;margin-bottom:20px;box-shadow:0 16px 40px rgba(52,199,89,0.3);position:relative;overflow:hidden}.result-card::before{content:'';position:absolute;top:-50%;right:-50%;width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 70%);border-radius:50%;pointer-events:none}.result-card.fail{background:linear-gradient(135deg,#ff3b30,#ff453a);box-shadow:0 16px 40px rgba(255,59,48,0.3)}.result-content{position:relative;z-index:1}.result-emoji{font-size:56px;margin-bottom:12px;display:inline-block;animation:bounce .6s cubic-bezier(0.34,1.56,0.64,1)}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}.result-status{font-size:28px;font-weight:900;margin-bottom:24px;letter-spacing:-.5px}.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px}.result-item{background:rgba(255,255,255,0.18);border-radius:14px;padding:14px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2)}.result-item-label{font-size:11px;opacity:.85;margin-bottom:6px;font-weight:700;letter-spacing:.05em}.result-item-value{font-size:18px;font-weight:800;font-family:'Monaco',monospace;letter-spacing:-.5px}.result-divider{height:1px;background:rgba(255,255,255,0.3);margin:20px 0}.result-diff-label{font-size:12px;opacity:.85;margin-bottom:8px;font-weight:800;letter-spacing:.05em}.result-diff-amount{font-size:48px;font-weight:900;font-family:'Monaco',monospace;letter-spacing:-1.5px}.denom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.denom-card{background:var(--card-bg);border-radius:14px;padding:12px;border:2px solid transparent;transition:all .25s}.denom-card:focus-within{background:white;border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,208,132,0.1)}.denom-name{font-size:12px;font-weight:800;margin-bottom:6px;letter-spacing:.02em}.denom-input{width:100%;border:none;background:white;padding:10px;font-size:18px;font-weight:800;color:var(--text);text-align:center;outline:none;border-radius:10px;border:1px solid var(--divider);font-family:'Monaco',monospace}.denom-subtotal{text-align:center;font-size:11px;color:var(--text-secondary);margin-top:6px;font-family:'Monaco',monospace;font-weight:700}.total-bar{background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:16px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:white;font-weight:700;box-shadow:0 8px 24px rgba(0,208,132,0.25)}.total-bar-amount{font-size:24px;font-weight:900;font-family:'Monaco',monospace;letter-spacing:-1px}.btn{border:none;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;background:rgba(0,208,132,0.12);color:var(--primary);font-family:inherit}.btn:active{transform:scale(.96)}.btn-add{background:var(--primary);color:white;padding:12px 20px;flex-shrink:0}.btn-reset{background:rgba(255,59,48,0.12);color:var(--danger);width:100%;margin-top:12px}.extra-row{display:flex;gap:8px;margin-bottom:10px}.extra-input{padding:12px;background:var(--card-bg);border:2px solid transparent;border-radius:12px;color:var(--text);font-size:15px;outline:none;font-family:inherit;transition:all .25s}.extra-input:focus{background:white;border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,208,132,0.1)}.extra-label-input{flex:2}.extra-amount-input{flex:1;text-align:right}.extra-list{background:var(--card-bg);border-radius:12px;overflow:hidden;margin-bottom:14px;border:1px solid var(--divider)}.extra-item{display:flex;align-items:center;padding:12px;border-bottom:1px solid var(--divider)}.extra-item:last-child{border-bottom:none}.extra-item-label{flex:1;font-size:15px;font-weight:500}.extra-item-amount{font-weight:800;color:var(--primary);font-size:15px;margin-right:12px;font-family:'Monaco',monospace}.btn-remove{background:none;border:none;color:var(--danger);cursor:pointer;font-size:20px;padding:4px 8px;font-weight:700}.hidden{display:none !important}</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<div class="header-top">
+<div class="header-text">
+<h1>收银系统</h1>
+<p>Professional Cashier</p>
+</div>
+</div>
+<div class="bcv-widget">
+<div class="bcv-content">
+<div class="bcv-label">💱 实时汇率</div>
+<div class="bcv-rate-display">
+<div class="bcv-rate" id="bcv-rate-display">–</div>
+<div class="bcv-status" id="bcv-status">加载中</div>
+</div>
+<div class="bcv-time">
+<span class="bcv-dot"></span>
+<span id="bcv-time">正在获取...</span>
+</div>
+</div>
+</div>
+</div>
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchTab('cuenta')">📊 对账</button>
+<button class="tab-btn" onclick="switchTab('efectivo')">💰 点钞</button>
+</div>
+<div id="tab-efectivo" class="hidden">
+<div class="card">
+<div class="card-header">
+<div class="card-title">现金点钞</div>
+<div class="card-desc">输入各面额张数，自动合计</div>
+</div>
+<div class="denom-grid" id="denom-grid"></div>
+<div class="total-bar">
+<span>合计</span>
+<span class="total-bar-amount" id="cash-total">¥ 0.00</span>
+</div>
+<div id="cash-breakdown" class="hidden" style="margin-top:12px;padding:14px;background:var(--card-bg);border-radius:12px;font-size:13px;">
+<div style="font-size:11px;color:var(--text-secondary);font-weight:700;margin-bottom:8px;">明细</div>
+<div id="breakdown-items"></div>
+</div>
+</div>
+</div>
+<div id="tab-cuenta">
+<div class="card">
+<div class="card-header">
+<div class="card-title">账单总额</div>
+<div class="card-desc">系统销售总额</div>
+</div>
+<div class="input-group">
+<label class="input-label">账单 (¥)</label>
+<div class="input-wrapper">
+<span class="input-prefix">¥</span>
+<input type="number" placeholder="0.00" id="factura" onchange="updateCalcs()">
+</div>
+</div>
+<button class="btn-reset" onclick="resetAll()">重置全部</button>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-title">融资款</div>
+<div class="card-desc">美金 × 实时汇率 = 本币</div>
+</div>
+<div class="input-grid">
+<div class="input-group">
+<label class="input-label">美金金额</label>
+<div class="input-wrapper">
+<span class="input-prefix">$</span>
+<input type="number" placeholder="0.00" id="cashea-usd" onchange="updateCalcs()">
+</div>
+</div>
+<div class="input-group">
+<label class="input-label">汇率(自动)</label>
+<div class="input-wrapper">
+<span class="input-prefix">¥</span>
+<input type="number" placeholder="–" id="bcv-rate" readonly style="cursor:pointer;" onclick="fetchBCVRate()" title="点击刷新">
+</div>
+</div>
+</div>
+<div id="cashea-note" class="hidden calc-note"></div>
+<div id="target-note" class="hidden calc-note warning"></div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-title">收款方式</div>
+<div class="card-desc">各渠道实际收款</div>
+</div>
+<div class="input-grid">
+<div class="input-group">
+<label class="input-label">💳 刷卡机</label>
+<div class="input-wrapper">
+<span class="input-prefix">¥</span>
+<input type="number" placeholder="0.00" id="tarjeta" onchange="updateCalcs()">
+</div>
+</div>
+<div class="input-group">
+<label class="input-label">👆 Biopago</label>
+<div class="input-wrapper">
+<span class="input-prefix">¥</span>
+<input type="number" placeholder="0.00" id="biopago" onchange="updateCalcs()">
+</div>
+</div>
+<div class="input-group">
+<label class="input-label">📱 移动支付</label>
+<div class="input-wrapper">
+<span class="input-prefix">¥</span>
+<input type="number" placeholder="0.00" id="pago-movil" onchange="updateCalcs()">
+</div>
+</div>
+<div class="input-group">
+<label class="input-label">💵 现金</label>
+<div class="input-wrapper" style="background:rgba(0,208,132,0.08);">
+<span class="input-prefix">¥</span>
+<input type="number" placeholder="0.00" id="efectivo" onchange="updateCalcs()">
+</div>
+<button class="btn" onclick="fillCashFromCounter()" style="width:100%;margin-top:6px;background:rgba(0,208,132,0.12);">↓ 导入点钞</button>
+</div>
+</div>
+<div class="section-label">其他收款</div>
+<div class="extra-row">
+<input type="text" class="extra-input extra-label-input" id="extra-label" placeholder="备注" onkeydown="if(event.key==='Enter') addExtra()">
+<input type="number" class="extra-input extra-amount-input" id="extra-amount" placeholder="¥" onkeydown="if(event.key==='Enter') addExtra()">
+<button class="btn btn-add" onclick="addExtra()">＋</button>
+</div>
+<div id="extra-list" class="hidden extra-list"></div>
+</div>
+<div id="result-card" class="result-card" style="display:none;">
+<div class="result-content">
+<div class="result-emoji" id="result-emoji">✅</div>
+<div class="result-status" id="result-status">很好！</div>
+<div class="result-grid">
+<div class="result-item">
+<div class="result-item-label">账单</div>
+<div class="result-item-value" id="result-bill">¥ 0.00</div>
+</div>
+<div class="result-item">
+<div class="result-item-label">融资抵扣</div>
+<div class="result-item-value" id="result-cashea">¥ 0.00</div>
+</div>
+<div class="result-item">
+<div class="result-item-label">目标</div>
+<div class="result-item-value" id="result-target">¥ 0.00</div>
+</div>
+<div class="result-item">
+<div class="result-item-label">实收</div>
+<div class="result-item-value" id="result-collected">¥ 0.00</div>
+</div>
+</div>
+<div class="result-divider"></div>
+<div class="result-diff-label" id="result-label">盈余</div>
+<div class="result-diff-amount" id="result-diff">¥ 0.00</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+const denoms=[500,200,100,50,20,10];
+const denomData={500:'',200:'',100:'',50:'',20:'',10:''};
+const extras=[];
+const nums=(v)=>{const n=parseFloat(v)||0;return isNaN(n)?0:n};
+const fmt=(n)=>n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const playSound=(freq=800,ms=70)=>{try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=freq;gain.gain.setValueAtTime(0.15,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+ms/1000);osc.start(ctx.currentTime);osc.stop(ctx.currentTime+ms/1000)}catch(e){}};
+const vibrate=(ms=30)=>{if(navigator.vibrate)navigator.vibrate(ms)};
+const fetchBCVRate=async()=>{try{document.getElementById('bcv-status').textContent='获取中...';const sources=['https://api.exchangerate-api.com/v4/latest/USD','https://v6.exchangerate-api.com/v6/latest/USD','https://open.er-api.com/v6/latest/USD'];for(const url of sources){try{const r=await fetch(url+'?cache='+Date.now());if(r.ok){const d=await r.json();let rate;if(d.rates&&d.rates.VES)rate=d.rates.VES;else if(d.conversion_rates&&d.conversion_rates.VES)rate=d.conversion_rates.VES;if(rate){localStorage.setItem('bcv_rate',rate.toFixed(2));localStorage.setItem('bcv_time',new Date().toLocaleTimeString('zh-CN'));document.getElementById('bcv-status').textContent='实时';updateBCVDisplay(rate);updateCalcs();playSound(900,80);vibrate(30);return}}}catch(e){}}const cached=localStorage.getItem('bcv_rate');if(cached){document.getElementById('bcv-status').textContent='(缓存)';updateBCVDisplay(parseFloat(cached));updateCalcs()}else{document.getElementById('bcv-rate-display').textContent='–';document.getElementById('bcv-status').textContent='无网络';document.getElementById('bcv-time').textContent='请输入汇率'}}catch(e){const cached=localStorage.getItem('bcv_rate');if(cached){document.getElementById('bcv-status').textContent='(缓存)';updateBCVDisplay(parseFloat(cached))}}};
+const updateBCVDisplay=(rate)=>{const formatted=rate.toFixed(2);document.getElementById('bcv-rate').value=formatted;document.getElementById('bcv-rate-display').textContent=formatted;const time=localStorage.getItem('bcv_time')||'未知';document.getElementById('bcv-time').textContent=`更新: ${time}`};
+const initDenomGrid=()=>{const grid=document.getElementById('denom-grid');const colors=['#ff3b30','#ff9500','#3498db','#34c759','#af52de','#00bfff'];grid.innerHTML=denoms.map((d,i)=>`<div class="denom-card" style="border-color:${colors[i]}33;background:linear-gradient(135deg,${colors[i]}12,${colors[i]}06);"><div class="denom-name" style="color:${colors[i]}">${d}¥</div><input type="number" class="denom-input" placeholder="0" value="${denomData[d]}" onchange="updateDenom(${d},this.value)"><div class="denom-subtotal" id="sub-${d}">0.00</div></div>`).join('')};
+const updateDenom=(val,raw)=>{denomData[val]=raw.replace(/[^0-9]/g,'');updateCashTotal();updateCalcs();playSound(600,60);vibrate(25)};
+const updateCashTotal=()=>{let total=0;let html='';denoms.forEach(d=>{const c=parseInt(denomData[d]||'0',10);const sub=c*d;total+=sub;document.getElementById(`sub-${d}`).textContent=fmt(sub);if(c>0)html+=`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;color:var(--text-secondary);"><span>${d}¥ ×${c}</span><strong style="color:var(--text);">${fmt(sub)}</strong></div>`});document.getElementById('cash-total').textContent=`¥ ${fmt(total)}`;const breakdown=document.getElementById('cash-breakdown');if(total>0){breakdown.classList.remove('hidden');document.getElementById('breakdown-items').innerHTML=html}else{breakdown.classList.add('hidden')}};
+const switchTab=(tab)=>{document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.classList.toggle('active',(i===0&&tab==='cuenta')||(i===1&&tab==='efectivo'))});document.getElementById('tab-cuenta').classList.toggle('hidden',tab!=='cuenta');document.getElementById('tab-efectivo').classList.toggle('hidden',tab!=='efectivo');playSound(700,70);vibrate(30)};
+const num=(id)=>nums(document.getElementById(id).value);
+const updateCalcs=()=>{const factura=num('factura');const cashea=num('cashea-usd')*num('bcv-rate');const target=factura-cashea;const cashea_note=document.getElementById('cashea-note');if(cashea>0){cashea_note.classList.remove('hidden');cashea_note.innerHTML=`$ ${fmt(num('cashea-usd'))} × ¥ ${fmt(num('bcv-rate'))} = <strong>¥ ${fmt(cashea)}</strong>`}else{cashea_note.classList.add('hidden')}const target_note=document.getElementById('target-note');if(factura>0){target_note.classList.remove('hidden');target_note.innerHTML=`目标: ¥ ${fmt(factura)} − ¥ ${fmt(cashea)} = <strong>¥ ${fmt(target)}</strong>`}else{target_note.classList.add('hidden')}const tarjeta=num('tarjeta');const biopago=num('biopago');const pagoMovil=num('pago-movil');const efectivo=num('efectivo');const extrasTotal=extras.reduce((s,e)=>s+e.amount,0);const collected=tarjeta+biopago+pagoMovil+efectivo+extrasTotal;const diff=collected-target;if(factura>0){document.getElementById('result-card').style.display='block';const ok=diff>=0;document.getElementById('result-card').classList.toggle('fail',!ok);document.getElementById('result-emoji').textContent=ok?'✅':'❌';document.getElementById('result-status').textContent=ok?'很好！':'缺口';document.getElementById('result-bill').textContent=`¥ ${fmt(factura)}`;document.getElementById('result-cashea').textContent=`¥ ${fmt(cashea)}`;document.getElementById('result-target').textContent=`¥ ${fmt(target)}`;document.getElementById('result-collected').textContent=`¥ ${fmt(collected)}`;document.getElementById('result-label').textContent=ok?'盈余':'缺口';document.getElementById('result-diff').textContent=`¥ ${fmt(Math.abs(diff))}`;if(ok){playSound(900,100);playSound(1200,100);vibrate([80,40,80])}}else{document.getElementById('result-card').style.display='none'}};
+const addExtra=()=>{const label=document.getElementById('extra-label').value.trim()||'其他';const amt=nums(document.getElementById('extra-amount').value);if(amt===0)return;extras.push({id:Date.now(),label,amount:amt});updateExtraList();document.getElementById('extra-label').value='';document.getElementById('extra-amount').value='';updateCalcs();playSound(800,80);vibrate(35)};
+const updateExtraList=()=>{const list=document.getElementById('extra-list');if(extras.length===0){list.classList.add('hidden');return}list.classList.remove('hidden');list.innerHTML=extras.map(e=>`<div class="extra-item"><div class="extra-item-label">${e.label}</div><div class="extra-item-amount">¥ ${fmt(e.amount)}</div><button class="btn-remove" onclick="removeExtra(${e.id})">✕</button></div>`).join('')};
+const removeExtra=(id)=>{extras.splice(extras.findIndex(e=>e.id===id),1);updateExtraList();updateCalcs();playSound(600,70);vibrate(30)};
+const fillCashFromCounter=()=>{let total=0;denoms.forEach(d=>total+=parseInt(denomData[d]||'0',10)*d);if(total>0){document.getElementById('efectivo').value=total.toFixed(2);updateCalcs();playSound(900,100);vibrate(40)}};
+const resetAll=()=>{if(!confirm('确定重置所有数据?'))return;Object.keys(denomData).forEach(k=>denomData[k]='');extras.length=0;document.querySelectorAll('input[type="number"]').forEach(i=>i.value='');document.querySelectorAll('input[type="text"]').forEach(i=>i.value='');updateCashTotal();updateExtraList();document.getElementById('result-card').style.display='none';initDenomGrid();playSound(400,150);vibrate([80,80,80])};
+initDenomGrid();
+updateCashTotal();
+updateBCVDisplay(localStorage.getItem('bcv_rate')||0);
+fetchBCVRate();
+setInterval(fetchBCVRate,1800000);
+</script>
+</body>
+</html>
